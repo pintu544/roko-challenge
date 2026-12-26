@@ -6,7 +6,7 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://api.mindcase.co https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://i.ytimg.com",
   "font-src 'self'",
   "connect-src 'self' https://api.mindcase.co https://challenges.cloudflare.com",
   "frame-src https://api.mindcase.co https://challenges.cloudflare.com",

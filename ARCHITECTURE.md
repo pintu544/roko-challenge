@@ -31,6 +31,9 @@ WhatsApp group ──link──▶ /c/{id} (Next.js 16, Render free, Singapore)
    ├─ Mindcase badge.js     ├─ POST /api/challenge (create/guess/view/settle)
    │   start() on first     │   rate limit 30/min/IP, 2 KB body cap, hashed tokens
    │   form touch,          ├─ GET /api/buzz → Mindcase google/news, cached 6h
+   │                         ├─ GET /api/pulse → Mindcase youtube/videos + twitter/tweets +
+   │                         │    twitter/trends (India, cricket-filtered) + reddit/posts r/Cricket,
+   │                         │    cached 6h, ~$0.09/refresh, hidden on failure (27 Dec)
    │   finish() on result   ├─ GET /api/health (storage mode probe)
    └─ Share: WhatsApp /     └─ Store: file (.data, ephemeral) OR Upstash Redis
        native / copy /          (env-switched, CAS via Lua, already coded)

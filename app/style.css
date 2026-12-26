@@ -170,3 +170,12 @@ textarea{width:100%;min-height:90px}
 .share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .share-row .secondary{margin-top:8px;display:grid;place-items:center;text-decoration:none}
 .share-row span[role=status]{display:none}
+
+/* Fan pulse: YouTube/X/Reddit via Mindcase, cached 6h */
+.trend-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.buzz a.trend-chip{display:inline-flex;padding:7px 12px;margin:0;border-radius:999px;font-size:13px;font-weight:800;color:#ffac41}
+.buzz a.video-card{justify-content:flex-start}
+.video-card img{border-radius:8px;object-fit:cover;flex:none}
+.video-card strong{display:block;line-height:1.35}
+.video-card small,.pulse small{color:#9db9e8;font-weight:650}
+.pulse a span{overflow-wrap:anywhere}

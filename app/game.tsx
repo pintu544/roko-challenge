@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { matches, type View } from '../lib/matches'
 import { Share, Copy } from './share'
-import { Buzz } from './extras'
+import { Buzz, FanPulse } from './extras'
 import { badgeFinish, badgeStart } from '../lib/badge'
 
 async function request(body:object, token=''):Promise<{view:View;token?:string}> {
@@ -218,6 +218,6 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
         {view && id && <button className="secondary" onClick={()=>location.reload()}>Refresh challenge</button>}
       </>}
     </section>
-    <Buzz/>
+    <Buzz/><FanPulse/>
   </>
 }
