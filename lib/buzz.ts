@@ -15,7 +15,7 @@ export function parseNews(payload: unknown): Headline[] {
   const headlines: Headline[] = []
   for (const row of data) {
     const title = typeof row?.title === 'string' && row.title.trim()
-    const link = row?.url ?? row?.link
+    const link = row?.articleUrl ?? row?.url ?? row?.link
     if (!title || typeof link !== 'string' || !URL.canParse(link)) continue
     const url = new URL(link)
     if (!['http:','https:'].includes(url.protocol) || url.username || url.password) continue
