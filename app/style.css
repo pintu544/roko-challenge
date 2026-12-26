@@ -164,3 +164,9 @@ textarea{width:100%;min-height:90px}
 .buzz a{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#0a1f4d;border:1px solid #24457f;border-radius:12px;padding:14px 16px;margin-top:10px;text-decoration:none;font-weight:650}
 .buzz a b{font-size:22px;color:#ffac41}
 @media(max-width:430px){.bug-meta{display:none}.player b{font-size:36px}.player span{font-size:11px}.plus{font-size:20px}.duel{gap:6px}}
+
+/* Sharing: WhatsApp primary, native sheet + copy, Telegram/X row */
+.share h3{font-size:19px;letter-spacing:-.02em;margin-bottom:12px}
+.share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share-row .secondary{margin-top:8px;display:grid;place-items:center;text-decoration:none}
+.share-row span[role=status]{display:none}

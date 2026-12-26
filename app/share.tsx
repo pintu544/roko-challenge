@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import type { View } from '../lib/matches'
+import { shareLinks, shareMessage, shareText } from '../lib/share-text'
 
 export function Copy({text, label}: {text:string;label:string}) {
   const [status, set] = useState('')
@@ -14,7 +15,7 @@ export function Copy({text, label}: {text:string;label:string}) {
   </>
 }
 
-async function download(view:View, link:string) {
+async function cardFile(view:View, link:string): Promise<File> {
   const {match,host,result} = view
   await document.fonts.ready
   const canvas = document.createElement('canvas')
@@ -44,28 +45,68 @@ async function download(view:View, link:string) {
   line(result ? `Guess: ${result.winner.runs} · ${result.distance} away` : host.runs+' runs',764,72)
   line(result ? 'Manual result by host'+(result.tie?' · Earliest guess won the tie':'') : 'Closest jeetega! Guess before 2 PM IST.',910,42,'#ffac41',700)
   line(link,1000,33,'white',500)
+  const blob = await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Canvas unavailable')),'image/png'))
+  return new File([blob],'roko-'+(result?'result':'challenge')+'.png',{type:'image/png'})
+}
+
+async function download(view:View, link:string) {
+  const file = await cardFile(view,link)
   const a=document.createElement('a')
-  a.download='roko-'+(result?'result':'challenge')+'.png'
-  a.href=canvas.toDataURL('image/png')
+  a.download=file.name
+  a.href=URL.createObjectURL(file)
   a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 
 export function Share({view,created}: {view:View;created:boolean}) {
-  const {match,host,id,result} = view
+  const {id,result} = view
   const [failed,setFailed] = useState(false)
+  const [note,setNote] = useState('')
   const link = location.origin + '/c/' + id
-  const detail = result
-    ? `Rohit + Kohli: ${result.actual} runs (host-entered). Winner: ${result.winner.name}! Guess: ${result.winner.runs}, ${result.distance} away.${result.tie?' Tie! Earliest guess wins.':''}`
-    : view.locked ? 'Guesses locked. Result coming after the match.'
-    : `Rohit + Kohli total kitne runs? ${host.name} ka guess: ${host.runs}. Closest jeetega!`
-  const message = `🏏 RoKo Challenge${result?' result':''}! India vs Zimbabwe, ${match.day} Jan 2027, ${match.city} ODI\n${detail}\n${link}`
+  const message = shareMessage(view, link)
+  const links = shareLinks(view, link)
+  const heading = result ? 'Result group ko bhejo 🏆'
+    : created ? 'Challenge ready — group ko bhejo 👇'
+    : view.mine ? 'Doston ko challenge karo 👇' : 'Group ko bhejo 👇'
+  async function nativeShare() {
+    // Text without the link + url separately: avoids duplicate links in
+    // WhatsApp/Telegram/X targets of the native share sheet.
+    const data = { title:'RoKo Challenge', text:shareText(view), url:link }
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      try { await navigator.share(data); return }
+      catch (e) { if (e instanceof Error && e.name==='AbortError') return }
+    }
+    try { await navigator.clipboard.writeText(message); setNote('Copied! Group mein paste karo.') }
+    catch { setNote('Copy nahi hua — neeche wala link copy karo.') }
+  }
+  async function shareCard() {
+    try {
+      const file = await cardFile(view, link)
+      const data = { files:[file], text:message }
+      if (navigator.share && navigator.canShare?.(data)) {
+        try { await navigator.share(data); return }
+        catch (e) { if (e instanceof Error && e.name==='AbortError') return }
+      }
+      await download(view, link)
+      setNote('Card download ho gaya — WhatsApp mein photo ki tarah bhejo.')
+    } catch { setFailed(true) }
+  }
   return <section className="share">
-    <a className="primary" href={'https://wa.me/?text='+encodeURIComponent(message.replace(/\p{Cs}/gu,'�'))}>
-      {result?'Share result on WhatsApp':'Share on WhatsApp'}
+    <h3>{heading}</h3>
+    <a className="primary" href={links.whatsapp} target="_blank" rel="noreferrer">
+      {result?'Share result on WhatsApp':'WhatsApp par bhejo'}
     </a>
-    <Copy text={message} label="Copy text"/>
-    {(!view.locked||result) && <button type="button" className="secondary" onClick={()=>download(view,link).catch(()=>setFailed(true))}>Download {result?'result':'challenge'} card</button>}
-    {failed && <p role="alert">Download unavailable. Use Copy text.</p>}
+    <div className="share-row">
+      <button type="button" className="secondary" onClick={nativeShare}>Share…</button>
+      <Copy text={link} label="Copy link"/>
+    </div>
+    <div className="share-row">
+      <a className="secondary open" href={links.telegram} target="_blank" rel="noreferrer">Telegram</a>
+      <a className="secondary open" href={links.x} target="_blank" rel="noreferrer">X par post</a>
+    </div>
+    {(!view.locked||result) && <button type="button" className="secondary" onClick={shareCard}>Share {result?'result':'challenge'} card 🖼️</button>}
+    {note && <p role="status">{note}</p>}
+    {failed && <p role="alert">Card unavailable. Use Copy link.</p>}
     <a className="link" href={link}>{link}</a>
     {created && <a className="secondary open" href={link}>Open challenge</a>}
   </section>

@@ -14,6 +14,7 @@ const description = 'Rohit + Kohli total kitne runs? Guess with your WhatsApp gr
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://roko-challenge.onrender.com'),
   title, description, openGraph: { title, description, type:'website', siteName:'RoKo Challenge' },
+  twitter: { card:'summary_large_image', title, description },
 }
 
 export default function Layout({children}: {children:React.ReactNode}) {
