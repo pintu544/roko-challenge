@@ -88,9 +88,9 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
   const [warning,setWarning] = useState('')
   const [busy,setBusy] = useState(false)
   const badgeStarted = useRef(false)
-  // Mindcase records finish-start duration and needs its bot check to pass.
-  // Starting only at submit made the run just the API time (sub-second),
-  // which reads as a bot. Start when the person first touches the form.
+  // Mindcase badge, exactly as instructed: start() when someone starts the
+  // main action — first typing/tap on the guess form — finish() when they
+  // get their result (ranking shown). No artificial wait, no wait copy.
   function startBadge() {
     if (badgeStarted.current) return
     badgeStarted.current = true
@@ -129,8 +129,9 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
         catch { setWarning('Browser storage blocked. Your access won’t survive a reload. Save your token.') }
       }
       setView(result.view)
-      // Finish once the result/ranking is on screen, not in the submit tick.
-      setTimeout(badgeFinish, 1000)
+      // Result is on screen: finish the run, then re-arm so a repeat guess
+      // can start a new run (tool call).
+      badgeFinish(); badgeStarted.current = false
       if (!id) history.replaceState(null,'','/c/'+result.view.id)
       window.scrollTo(0,0)
     } catch(e) { setError(failure(e)) }
@@ -210,7 +211,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
           </div>
         </>}
         {view && result && <Share view={view} created={false}/>}
-        {view?.mine && <p className="teaser">Guess locked ✓ Keep this page open a few seconds — badge verification runs in the background. If a check box appears at bottom-right, tap it.</p>}
+        {view?.mine && <p className="teaser">Guess locked ✓ Ab group ko bhejo — closest jeetega! 👇</p>}
         {view && id && view.mine && <Ranking view={view}/>}
         {view && !result && <Share view={{...view,locked:closed}} created={!id}/>}
         {view && id && view.mine && !isHost && <a className="secondary" href="/">Apna group challenge banao →</a>}

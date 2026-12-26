@@ -5,14 +5,12 @@ declare global {
   interface Window { mindcase?: MindcaseBadge }
 }
 
-// The badge script loads deferred from api.mindcase.co. On a slow phone a
-// person can focus/type/submit before window.mindcase exists; the old code
-// marked start as done and silently dropped it, so finish() was ignored
-// ("finish() was called without start()"). Queue the intent and poll until
-// the badge appears, then deliver start before finish, keeping at least
-// MIN_MS between the delivered start and finish so a late-loading badge
-// does not turn a real run into a sub-second bot-looking one.
-const MIN_MS = 3000
+// Mindcase badge, exactly as instructed: start() when someone starts the
+// main action (first typing/tap on the guess form, see game.tsx), finish()
+// when they get their result. The only addition: the badge script loads
+// deferred, so queue the start intent and poll until window.mindcase exists
+// instead of dropping it (a dropped start makes finish() ignored). No
+// artificial delay anywhere.
 let startWanted = false
 let startDeliveredAt = 0
 let finishWanted = false
@@ -29,8 +27,14 @@ function attempt(method: 'start' | 'finish', target?: Target): boolean {
 
 function pump() {
   if (startWanted && !startDeliveredAt && attempt('start')) startDeliveredAt = Date.now()
-  if (finishWanted && startDeliveredAt && Date.now() - startDeliveredAt >= MIN_MS) {
-    if (attempt('finish')) finishWanted = false
+  if (finishWanted && startDeliveredAt) {
+    if (attempt('finish')) {
+      // Run complete: reset so a repeat guess can start a fresh run
+      // (repeat runs add tool calls, not users, per Mindcase docs).
+      finishWanted = false
+      startWanted = false
+      startDeliveredAt = 0
+    }
   }
   if ((!startWanted || startDeliveredAt) && !finishWanted && timer) {
     clearInterval(timer); timer = undefined
