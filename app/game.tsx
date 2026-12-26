@@ -164,7 +164,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
           <div className="row"><span>{view.host.name} · Host guess</span><b>{view.host.runs} runs</b></div>
         </div>}
         {warning && <p role="alert">{warning}</p>}
-        {!view?.mine && !closed && <form method="post" onSubmit={submit} onFocus={startBadge} onInput={startBadge}>
+        {!view?.mine && !closed && <form method="post" onSubmit={submit} onFocus={startBadge} onInput={startBadge} onPointerDown={startBadge}>
           {!id && <fieldset>
             <legend>Choose match</legend>
             <div className="presets">{matches.map(m=><label key={m.day}>
@@ -210,6 +210,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
           </div>
         </>}
         {view && result && <Share view={view} created={false}/>}
+        {view?.mine && <p className="teaser">Guess locked ✓ Keep this page open a few seconds — badge verification runs in the background. If a check box appears at bottom-right, tap it.</p>}
         {view && id && view.mine && <Ranking view={view}/>}
         {view && !result && <Share view={{...view,locked:closed}} created={!id}/>}
         {view && id && view.mine && !isHost && <a className="secondary" href="/">Apna group challenge banao →</a>}
