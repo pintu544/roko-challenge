@@ -14,7 +14,8 @@ export function Buzz() {
   },[])
   if(!news.length) return null
   return <section className="buzz">
-    <h2>Match buzz</h2>
-    {news.map((item,i)=><a href={item.url} key={i} rel="noreferrer">{item.title}</a>)}
+    <h2><span className="live-dot" aria-hidden="true"/>Match buzz</h2>
+    {news.map((item,i)=><a href={item.url} key={i} rel="noreferrer">
+      <span>{item.title}</span><b aria-hidden="true">›</b></a>)}
   </section>
 }

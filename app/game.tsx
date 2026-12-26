@@ -19,16 +19,18 @@ const failure = (e:unknown) => e instanceof Error && !(e instanceof TypeError ||
 
 function Question() {
   return <div className="question">
+    <div className="scorebug" aria-label="India versus Zimbabwe, ODI series, guesses lock 2 PM IST">
+      <span className="chip ind">IND</span><span className="vs">vs</span><span className="chip zim">ZIM</span>
+      <span className="bug-meta">ODI series · 3 / 6 / 9 Jan</span>
+      <span className="bug-lock">Lock 2 PM IST</span>
+    </div>
     <h1>Rohit <span>+</span> Kohli<br/><strong>kitne runs?</strong></h1>
-    <div className="fixture">
-      <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
-        <path fill="#fff" d="M0 0h24v16H0z"/><path fill="#ff9933" d="M0 0h24v5.33H0z"/><path fill="#159046" d="M0 10.67h24V16H0z"/><circle cx="12" cy="8" r="2" fill="none" stroke="navy"/>
-      </svg>
-      India <i>vs</i> Zimbabwe
-      <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
-        <path fill="#16863b" d="M0 0h24v16H0z"/><path fill="#ffdb1b" d="M0 2.3h24v11.4H0z"/><path fill="#e33431" d="M0 4.6h24v6.8H0z"/><path d="M0 6.8h24v2.4H0z"/><path fill="white" stroke="black" strokeWidth=".45" d="M0 0 10 8 0 16"/><path fill="#e33431" d="m4 5 2 5-5-3h6l-5 3z"/>
-      </svg>
-      <b>ODI</b>
+    <div className="duel" aria-hidden="true">
+      <div className="player"><b>45</b><span>ROHIT</span><small>Opener</small></div>
+      <div className="plus">+</div>
+      <div className="player kohli"><b>18</b><span>KOHLI</span><small>No. 3</small></div>
+      <div className="plus eq">=</div>
+      <div className="player total"><b>?</b><span>TOTAL</span><small>Closest jeetega</small></div>
     </div>
   </div>
 }
@@ -45,6 +47,11 @@ function Fields() {
       <input name="name" id="name" placeholder="Apna naam likho" autoComplete="nickname" maxLength={24} required/>
     </div>
     <label htmlFor="runs">Tumhara guess? <small>0–400 runs</small></label>
+    <div className="quick" role="group" aria-label="Quick guess">
+      {[80,110,137,160,200].map(n=><button type="button" key={n}
+        className={runs===String(n)?'on':''} aria-pressed={runs===String(n)}
+        onClick={()=>setRuns(String(n))}>{n}</button>)}
+    </div>
     <div className="input counter">
       <button type="button" aria-label="Subtract a run" onClick={()=>step(-1)}>−</button>
       <input name="runs" id="runs" type="number" min={0} max={400} step={1} inputMode="numeric" placeholder="0" value={runs} onChange={e=>setRuns(e.target.value)} required/>
@@ -54,11 +61,21 @@ function Fields() {
 }
 
 function Ranking({view}:{view:View}) {
+  const rows = view.ranking ?? []
+  const podium = rows.slice(0,3)
   return <section className="ranking">
     <h2>Group ranking <small>{view.count} picks</small></h2>
-    {view.ranking?.map(p=><div className={view.mine===p.name?'row mine':'row'} key={p.name}>
-      <span>{p.name}{p.name===view.mine && ' (you)'}{p.name===view.host.name && ' · Host'}</span>
-      <b>{p.runs}</b></div>)}
+    {podium.length>1 && <div className="podium">
+      {[podium[1],podium[0],podium[2]].filter(Boolean).map(p=>{
+        const rank = rows.indexOf(p)+1
+        return <div className={'pod p'+rank} key={p.name}>
+          {rank===1 && <svg className="crown" width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path fill="#ffac41" d="M2 16 0 4l7 5 6-8 6 8 7-5-2 12z"/></svg>}
+          <b>{p.runs}</b><span>{p.name}</span><i>#{rank}</i>
+        </div>})}
+    </div>}
+    {rows.map((p,i)=><div className={view.mine===p.name?'row mine':'row'} key={p.name}>
+      <span><em className="rank">{i+1}</em>{p.name}{p.name===view.mine && ' (you)'}{p.name===view.host.name && ' · Host'}</span>
+      <b>{p.runs} <small>runs</small></b></div>)}
   </section>
 }
 
