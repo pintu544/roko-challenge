@@ -18,9 +18,12 @@ export const metadata: Metadata = {
 
 export default function Layout({children}: {children:React.ReactNode}) {
   return <html lang="en-IN"><body className={archivo.className}>
+    <script src="https://api.mindcase.co/badge.js" data-key="58eb67ca5a474bb1aef149e35f3182f7" defer></script>
     <Stadium/>
     <main><Header/>{children}
-      <footer>No paisa. Sirf bragging rights.</footer>
+      <footer>No paisa. Sirf bragging rights.<br/>
+        <small>Privacy: Mindcase badge counts verified users with a quick bot check and stores a scrambled IP. No login, no money.</small>
+      </footer>
     </main>
   </body></html>
 }

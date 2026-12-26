@@ -2,7 +2,8 @@
 import { useState, useEffect, type FormEvent } from 'react'
 import { matches, type View } from '../lib/matches'
 import { Share, Copy } from './share'
-import { BadgeSlot, Buzz } from './extras'
+import { Buzz } from './extras'
+import { badgeFinish, badgeStart } from '../lib/badge'
 
 async function request(body:object, token=''):Promise<{view:View;token?:string}> {
   const response = await fetch('/api/challenge', {method:'POST',
@@ -90,6 +91,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     if (busy) return
+    badgeStart()
     setBusy(true)
     setError('')
     try {
@@ -101,6 +103,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
         catch { setWarning('Browser storage blocked. Your access won’t survive a reload. Save your token.') }
       }
       setView(result.view)
+      badgeFinish()
       if (!id) history.replaceState(null,'','/c/'+result.view.id)
       window.scrollTo(0,0)
     } catch(e) { setError(failure(e)) }
@@ -151,7 +154,6 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
             <button className="primary" disabled={busy}>{busy?'Saving…':id?'Lock my guess':'Create challenge'}
               <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </button>
-            <BadgeSlot/>
           </div>
         </form>}
         {closed && !result && <p>Guesses closed. {view ? 'Waiting for the host’s result.' : 'All three matches have started.'}</p>}

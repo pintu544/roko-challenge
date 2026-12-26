@@ -1,13 +1,6 @@
 'use client'
-import Script from 'next/script'
 import { useState,useEffect } from 'react'
 import type { Headline } from '../lib/buzz'
-
-export function BadgeSlot() {
-  const src = process.env.NEXT_PUBLIC_MINDCASE_BADGE_SCRIPT
-  if (!src) return null
-  return <div className="badge"><Script id="mindcase-badge" src={src} strategy="afterInteractive"/></div>
-}
 
 export function Buzz() {
   const [news,setNews] = useState<Headline[]>([])
