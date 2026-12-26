@@ -5,7 +5,7 @@ import { challengeOg, shareLinks, shareMessage, shareText } from '../lib/share-t
 
 const base: View = {
   id: 'a'.repeat(24), match: matches[0], host: { name: 'Pintu', runs: 137 },
-  count: 1, locked: false,
+  count: 1, locked: false, kind: 'group' as const,
 }
 const link = 'https://roko-challenge.onrender.com/c/' + base.id
 

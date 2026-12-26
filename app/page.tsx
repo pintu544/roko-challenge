@@ -1,5 +1,5 @@
 import { Game } from './game'
 export const dynamic = 'force-dynamic'
-export default function Home() {
-  return <Game initialTime={Date.now()}/>
+export default async function Home({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
+  return <Game initialTime={Date.now()} initialKind={(await searchParams).kind === 'vs' ? 'vs' : 'group'}/>
 }

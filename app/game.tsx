@@ -35,7 +35,7 @@ function Question() {
   </div>
 }
 
-function Fields() {
+export function Fields() {
   const [runs,setRuns] = useState('')
   function step(n:number) {
     setRuns(String(Math.max(0,Math.min(400,Number(runs || 0)+n))))
@@ -64,7 +64,7 @@ function Ranking({view}:{view:View}) {
   const rows = view.ranking ?? []
   const podium = rows.slice(0,3)
   return <section className="ranking">
-    <h2>Group ranking <small>{view.count} picks</small></h2>
+    <h2>{view.kind==='vs'?'VS scoreboard':'Group ranking'} <small>{view.count} picks</small></h2>
     {podium.length>1 && <div className="podium">
       {[podium[1],podium[0],podium[2]].filter(Boolean).map(p=>{
         const rank = rows.indexOf(p)+1
@@ -79,9 +79,10 @@ function Ranking({view}:{view:View}) {
   </section>
 }
 
-export function Game({id,initialTime}:{id?:string;initialTime:number}) {
+export function Game({id,initialTime,initialKind}:{id?:string;initialTime:number;initialKind?:'group'|'vs'}) {
   const [now,setNow] = useState(initialTime)
   const [day,setDay] = useState(matches.find(m=>m.start>initialTime)?.day ?? 9)
+  const [kind,setKind] = useState<'group'|'vs'>(initialKind ?? 'group')
   const [view,setView] = useState<View>()
   const [token,setToken] = useState('')
   const [error,setError] = useState('')
@@ -121,7 +122,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
     setBusy(true)
     setError('')
     try {
-      const result = await request({action:id?'guess':'create',day,id,
+      const result = await request({action:id?'guess':'create',day,id,kind,
         runs:Number(form.get('runs')),name:form.get('name')})
       if (result.token) {
         setToken(result.token)
@@ -156,16 +157,30 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
   const closed = view ? view.locked || now>=view.match.start : now>=matches[2].start
   return <>
     <Question/>
+    {!id && <nav className="mode-cards" aria-label="Play modes">
+      <a href="/daily"><b>🔥 RoKo Daily</b><span>Purana match, answer turant, streak banao</span></a>
+      <a href="/board"><b>🇮🇳 Open Board</b><span>Host nahi chahiye, seedha guess daalo</span></a>
+    </nav>}
     <section className="sheet">
       {id && !view ? error ? <><p role="alert">{error}</p><a href="/">Create a challenge</a></> : <p role="status">Loading challenge…</p> :
       <>
         {view && <div className="summary">
-          <h2>{id ? `${view.match.day} Jan · ${view.match.city}` : 'Challenge ready!'}</h2>
+          <h2>{view.kind==='vs' ? (id ? `⚔️ Beat ${view.host.name} ka guess!` : 'VS ready — dost ko bhejo!') : id ? `${view.match.day} Jan · ${view.match.city}` : 'Challenge ready!'}</h2>
           <p>{id ? view.match.odi+' ODI · 2027' : view.match.day+' Jan 2027 · '+view.match.city} · 2 PM IST</p>
-          <div className="row"><span>{view.host.name} · Host guess</span><b>{view.host.runs} runs</b></div>
+          <div className="row"><span>{view.host.name} · {view.kind==='vs'?'VS target':'Host guess'}</span><b>{view.host.runs} runs</b></div>
         </div>}
         {warning && <p role="alert">{warning}</p>}
-        {!view?.mine && !closed && <form method="post" onSubmit={submit} onFocus={startBadge} onInput={startBadge} onPointerDown={startBadge}>
+        {view?.kind==='vs' && view.count>=2 && !view.mine && !closed && <div className="rescue"><p><b>VS full hai ⚔️</b> Dono guesses lag gaye.</p><a className="primary open" href="/?kind=vs">Apna VS banao →</a><a className="secondary open" href="/daily">🔥 RoKo Daily khelo →</a></div>}
+        {!view?.mine && !closed && !(view?.kind==='vs' && view.count>=2) && <form method="post" onSubmit={submit} onFocus={startBadge} onInput={startBadge} onPointerDown={startBadge}>
+          {!id && <fieldset>
+            <legend>Challenge type</legend>
+            <div className="presets two">
+              <label><input type="radio" name="kind" checked={kind==='group'} onChange={()=>setKind('group')}/>
+                <span><b>👥 Group</b>Poora WhatsApp group</span></label>
+              <label><input type="radio" name="kind" checked={kind==='vs'} onChange={()=>setKind('vs')}/>
+                <span><b>⚔️ 1v1 VS</b>Ek dost ko beat karo</span></label>
+            </div>
+          </fieldset>}
           {!id && <fieldset>
             <legend>Choose match</legend>
             <div className="presets">{matches.map(m=><label key={m.day}>
@@ -184,7 +199,11 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
             </button>
           </div>
         </form>}
-        {closed && !result && <p>Guesses closed. {view ? 'Waiting for the host’s result.' : 'All three matches have started.'}</p>}
+        {closed && !result && <div className="rescue">
+          <p><b>Guesses closed 🔒</b> {view ? 'Result match ke baad aayega.' : 'Teeno matches shuru ho gaye.'} Tab tak ye khelo:</p>
+          <a className="primary open" href="/daily">🔥 RoKo Daily — answer turant →</a>
+          {matches.find(m=>m.start>now) && <a className="secondary open" href="/board">🇮🇳 Agla match Open Board →</a>}
+        </div>}
         {view && id && !result && (isHost || closed) && <details className="settle" open={!!isHost}>
           <summary>{isHost?'Host controls':'Are you the host?'}</summary>
           <p>Manual result · Enter Rohit + Kohli’s combined runs after the match. You can publish only once.</p>
@@ -211,6 +230,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
           </div>
         </>}
         {view && result && <Share view={view} created={false}/>}
+        {view?.kind==='vs' && result && <a className="secondary open" href="/?kind=vs">⚔️ Rematch — naya VS banao →</a>}
         {view?.mine && <p className="teaser">Guess locked ✓ Ab group ko bhejo — closest jeetega! 👇</p>}
         {view && id && view.mine && <Ranking view={view}/>}
         {view && !result && <Share view={{...view,locked:closed}} created={!id}/>}

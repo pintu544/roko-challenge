@@ -6,7 +6,7 @@ export const matches = ['Kolkata', 'Hyderabad', 'Mumbai'].map((city, index) => {
 export type Match = typeof matches[number]
 export type Pick = { name: string; runs: number }
 export type View = {
-  id: string; match: Match; host: Pick; count: number; locked: boolean
+  id: string; match: Match; host: Pick; count: number; locked: boolean; kind: 'group' | 'vs'
   result?: Result; mine?: string; ranking?: Pick[]
 }
 

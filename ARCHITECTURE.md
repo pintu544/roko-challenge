@@ -89,3 +89,12 @@ WhatsApp group ──link──▶ /c/{id} (Next.js 16, Render free, Singapore)
 4. One real phone guess → leaderboard count verified → only then promote.
 5. Match days 3/6/9 Jan: host settles after match, result card to groups.
 6. Keep live till winners 25 Jan 2027; Mindcase deadline 18 Jan 13:29 IST.
+
+## 27 Dec adds: Daily + VS + Open Board + locked rescue
+- `/daily`: 24 verified past ODIs rotate by IST date (answers server-only in
+  lib/daily.ts with source URLs), instant grade, localStorage streak,
+  Wordle share, aggregate count in store (`daily-YYYY-MM-DD`).
+- VS: challenge `kind:'vs'`, server cap 2 picks, VS share text, rematch.
+- `/board`: per-match public board (`board-{day}`), distribution buckets
+  before guess, ranking after, no user settle (central settle pending).
+- Locked challenge/board rescue to Daily/next match. Badge exact on all.

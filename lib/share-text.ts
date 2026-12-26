@@ -7,7 +7,7 @@ import type { View } from './matches.ts'
 // - No money/prize language: bragging rights only.
 export function shareText(view: View): string {
   const { match, host, result, count, mine, ranking } = view
-  const head = `🏏 RoKo Challenge${result ? ' result' : ''}! India vs Zimbabwe ODI, ${match.day} Jan 2027, ${match.city}`
+  const head = view.kind === 'vs' && !result ? `⚔️ RoKo 1v1 VS! India vs Zimbabwe ODI, ${match.day} Jan 2027, ${match.city}` : `🏏 RoKo Challenge${result ? ' result' : ''}! India vs Zimbabwe ODI, ${match.day} Jan 2027, ${match.city}`
   if (result) {
     return `${head}\nRohit + Kohli: ${result.actual} runs. Winner: ${result.winner.name} 🏆 (guess ${result.winner.runs}, ${result.distance} away)${result.tie ? ' Tie — earliest guess won.' : ''}\nNo paisa, sirf bragging rights 😎`
   }
@@ -15,6 +15,8 @@ export function shareText(view: View): string {
     return `${head}\nGuesses locked 🔒 ${count} ${count === 1 ? 'pick' : 'picks'} in. Result match ke baad!`
   }
   const myPick = mine ? ranking?.find(p => p.name === mine) : undefined
+  if (view.kind === 'vs' && count < 2)
+    return `${head}\nMera guess: ${host.runs} runs. Tu kitna bolega? Beat kar sakta hai? 😎\nRohit + Kohli total, closest jeetega. 20 second, no login, no paisa. Guess lock: match day 2 PM IST.`
   const stake = myPick && mine !== host.name
     ? `Rohit + Kohli total kitne runs? Mera guess: ${myPick.runs}. ${host.name} ka guess: ${host.runs}.`
     : `Rohit + Kohli total kitne runs? Mera guess: ${host.runs}.`

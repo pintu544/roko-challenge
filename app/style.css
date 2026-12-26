@@ -179,3 +179,21 @@ textarea{width:100%;min-height:90px}
 .video-card strong{display:block;line-height:1.35}
 .video-card small,.pulse small{color:#9db9e8;font-weight:650}
 .pulse a span{overflow-wrap:anywhere}
+
+/* Daily + VS + Open Board + locked rescue (27 Dec) */
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mode-cards a{background:#0a1f4d;border:1px solid #2b5cb8;border-radius:14px;padding:14px;color:#fff;text-decoration:none;box-shadow:0 10px 24px #0006}
+.mode-cards b{display:block;font-size:17px;font-style:italic}
+.mode-cards span{color:#b9d2f7;font-size:13px;font-weight:600}
+.presets.two{grid-template-columns:1fr 1fr}
+.daily-q{margin-top:16px;color:#dbe9ff;font-weight:650;font-size:17px;line-height:1.5}
+.daily-q b{color:#ffac41}
+.squares{font-size:26px;letter-spacing:4px;margin:10px 0}
+.buckets{margin:18px 0 4px}
+.bucket{display:flex;align-items:center;gap:10px;margin-top:6px;font-weight:700;font-size:14px}
+.bucket span{width:74px;color:var(--muted)}
+.bucket .bar{flex:1;height:14px;background:#eef5ff;border-radius:99px;overflow:hidden}
+.bucket .bar i{display:block;height:100%;background:linear-gradient(90deg,#1057da,#078348);border-radius:99px;min-width:0}
+.bucket b{width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.rescue{margin-top:16px;display:grid;gap:8px}
+.rescue .primary{min-height:52px}

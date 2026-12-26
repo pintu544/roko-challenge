@@ -11,7 +11,7 @@ export class GameError extends Error {
 }
 
 type Entry = Pick & { digest: string }
-type Game = { day: number; picks: Entry[]; actual?:number }
+type Game = { day: number; picks: Entry[]; actual?:number; kind?: 'group' | 'vs' }
 const hash = (s: string) => createHash('sha256').update(s).digest('hex')
 const nameKey = (s: string) => s.toLowerCase().toUpperCase().normalize('NFKC')
 const publicPick = ({ name, runs }: Entry): Pick => ({ name, runs })
@@ -50,7 +50,7 @@ function present(id: string, game: Game, token: string, now: number): View {
   const match = matchFor(game.day)
   const digest = hash(token)
   const mine = game.picks.find(p => p.digest === digest)
-  const view: View = { id, match, host: publicPick(game.picks[0]),
+  const view: View = { id, match, host: publicPick(game.picks[0]), kind: game.kind ?? 'group',
     count: game.picks.length, locked: now >= match.start }
   if (game.actual !== undefined) view.result = score(game.picks,game.actual)
   if (mine) {
@@ -92,9 +92,11 @@ export async function play(store: Store, input: Record<string, unknown>, token =
     const match = matchFor(current?.day ?? input.day)
     if (current?.actual !== undefined || clock() >= match.start) throw new GameError('Match started. Guesses are closed.', 409)
     const picks = current?.picks ?? []
+    if (current?.kind === 'vs' && picks.length >= 2)
+      throw new GameError('VS full hai — dono guesses lag gaye. Apna VS banao!', 409)
     if (picks.some(p => nameKey(p.name) === nameKey(pick.name)))
       throw new GameError('Nickname taken. Try a different one.', 409)
-    return { day: match.day, picks: [...picks, pick] }
+    return { day: match.day, kind: current?.kind ?? (action === 'create' && input.kind === 'vs' ? 'vs' : 'group'), picks: [...picks, pick] }
   })
   return { view: present(id, game, credential, clock()), token: credential }
 }
@@ -106,4 +108,46 @@ export async function limit(store: Store, ip: string) {
     if (count > 30) throw new GameError('Too many attempts. Try again in a minute.', 429)
     return { minute, count }
   }, 120)
+}
+
+// Public open board: one board per match day, no host. Cold traffic guesses
+// directly; ranking unlocks after guessing. No user settle (central later).
+export type BoardView = {
+  day: number; count: number; locked: boolean; buckets: number[]
+  mine?: string; myRuns?: number; ranking?: Pick[]
+}
+type Board = { picks: Entry[] }
+const bucketOf = (runs: number) => Math.min(4, Math.floor(runs / 51))
+function presentBoard(day: number, board: Board, token: string, now: number): BoardView {
+  const match = matchFor(day)
+  const buckets = [0, 0, 0, 0, 0]
+  for (const p of board.picks) buckets[bucketOf(p.runs)]++
+  const view: BoardView = { day, count: board.picks.length, locked: now >= match.start, buckets }
+  const mine = board.picks.find(p => p.digest === hash(token))
+  if (mine) {
+    view.mine = mine.name; view.myRuns = mine.runs
+    view.ranking = board.picks.map(publicPick).sort((a, b) => b.runs - a.runs)
+  }
+  return view
+}
+export async function boardPlay(store: Store, input: Record<string, unknown>, token = '', clock = Date.now) {
+  const match = matchFor(input.day)
+  const key = 'board-' + match.day
+  if (input.action === 'view') {
+    const raw = await store.get(key)
+    const board: Board = raw ? JSON.parse(raw) : { picks: [] }
+    return { view: presentBoard(match.day, board, token, clock()) }
+  }
+  if (input.action !== 'guess') throw new GameError('Unknown action.')
+  if (clock() >= match.start) throw new GameError('Match started. Guesses are closed.', 409)
+  const credential = randomBytes(32).toString('hex')
+  const pick = { ...validate(input.name, input.runs), digest: hash(credential) }
+  const board = await update<Board>(store, key, current => {
+    if (clock() >= match.start) throw new GameError('Match started. Guesses are closed.', 409)
+    const picks = current?.picks ?? []
+    if (picks.some(p => nameKey(p.name) === nameKey(pick.name)))
+      throw new GameError('Nickname taken. Try a different one.', 409)
+    return { picks: [...picks, pick] }
+  })
+  return { view: presentBoard(match.day, board, credential, clock()), token: credential }
 }

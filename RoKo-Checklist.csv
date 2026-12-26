@@ -1,17 +1,17 @@
 #,Section,Task,Status,Owner,Due,Evidence / Link,Notes
 1,Submission,"Register Mindcase Break the Feed (pksharmagh4@gmail.com, X @AnuragKuma47439)",Done,Pintu,26 Dec 2026,https://mindcase.co/break-the-feed,"Free, $20 API credits"
-2,Submission,Submit RoKo Challenge tool on Mindcase website,Done,Pintu,26 Dec 2026,"Leaderboard rank 32, Roko challenge",Editable submission
-3,Submission,Update Mindcase submission URL to rokogame.xyz after domain verified,Pending,Pintu,After domain live,https://mindcase.co/break-the-feed,"REQUIRED Pintu item; editable, no issue"
-4,Submission,Keep tool live/public until winners announced,Pending,Muse,25 Jan 2027,https://roko-challenge.onrender.com,Rule requirement
+2,Submission,Submit RoKo Challenge tool on Mindcase website,Done,Pintu,26 Dec 2026,"Leaderboard rank 14, Roko challenge, users 1 (API 27 Dec 01:37 IST)",Editable submission
+3,Submission,Update Mindcase submission URL to rokogame.xyz after domain verified,Done,Pintu,After domain live,rokogame.xyz in badge frame origins 27 Dec,Same data-key; origins now rokogame.xyz only
+4,Submission,Keep tool live/public until winners announced,Pending,Muse,25 Jan 2027,https://rokogame.xyz,Rule requirement
 5,Submission,Final submission deadline check (no late edit risk),Pending,Muse,17 Jan 2027 23:59 PT / 18 Jan 13:29 IST,https://mindcase.co/break-the-feed,"Top 10 by verified users share $5,000"
 6,Badge/Counting,Add Mindcase badge script to every page,Done,Muse,26 Dec 2026,Live HTML badge script present,Exact snippet from Pintu
 7,Badge/Counting,start() when user starts main action (first type/tap on guess form),Done,Muse,26 Dec 2026,Localhost console: start received,"Exact as badge instructions, no early start"
 8,Badge/Counting,finish() when result/ranking shows,Done,Muse,26 Dec 2026,"Localhost console: finish received, would count",No artificial wait/delay
 9,Badge/Counting,Privacy notice: bot check + scrambled IP,Done,Muse,26 Dec 2026,Site footer,Per badge modal instruction
-10,Badge/Counting,Verify 1 real user counts on leaderboard (users currently —),Blocked,Pintu,27 Dec 2026,"Rank 32, users — at last check 27 Dec 00:21 IST","REQUIRED Pintu item: one real phone guess, normal speed, then Muse rechecks; counting unverified"
-11,Badge/Counting,Recheck leaderboard after Pintu retest,Pending,Muse,After retest,https://mindcase.co/break-the-feed,Do not promote until count >0 verified
+10,Badge/Counting,Verify 1 real user counts on leaderboard,Done,Pintu,27 Dec 2026,"https://mindcase.co/api/break-the-feed/leaderboard — rank 14, @AnuragKuma47439, Roko challenge, https://rokogame.xyz, users 1, provisional",Counting verified: Pintu saw 1 count 27 Dec 01:37 IST; API independently confirms users=1
+11,Badge/Counting,Recheck leaderboard after Pintu retest,Done,Muse,27 Dec 2026,"Leaderboard API rank 14, users 1",Counting verified >0; promotion gate cleared (still needs Pintu go for posts)
 12,Product/UI,"Build RoKo guess game (create challenge, friend guess no login, ranking, host settle)",Done,Muse,26 Dec 2026,https://github.com/pintu544/roko-challenge,Tests passing
-13,Product/UI,Real Mindcase google/news Match buzz headlines,Done,Muse,26 Dec 2026,/api/buzz live headlines ICC/BCCI,Cached 6h; balance ~$19.978
+13,Product/UI,Real Mindcase google/news Match buzz headlines,Done,Muse,26 Dec 2026,/api/buzz live headlines ICC/BCCI,Cached 6h; balance $19.745 after Fan Pulse research
 14,Product/UI,"UI/UX upgrade: Cricbuzz/Dream11/broadcast style, scorebug, player cards, quick-pick chips, podium",Done,Muse,26 Dec 2026,design-research/after-phone-home.png,"Phone-first, Hinglish"
 15,Product/UI,"Match dates verified: India vs Zimbabwe ODIs 3 Jan Kolkata, 6 Jan Hyderabad, 9 Jan Mumbai, lock 2 PM IST",Done,Muse,3/6/9 Jan 2027,BCCI squad/news,Rohit + Kohli in squad
 16,Sharing,"WhatsApp share message: personal guess first, one link last line for preview",Done,Muse,26 Dec 2026,Live share buttons,Dream11 private-league loop pattern
@@ -22,13 +22,13 @@
 21,Architecture/Hosting,"Security headers/CSP, /api/health, robots, sitemap, Twitter cards",Done,Muse,26 Dec 2026,/api/health ok,Badge iframe loads under CSP
 22,Architecture/Hosting,Upstash Redis persistent storage live (roko: prefix),Done,Muse,27 Dec 2026,"Health: storage redis, badge true",Fresh DB keys updated by Pintu in Doppler
 23,Architecture/Hosting,"Render Starter $7/month active, always-on",Done,Pintu,27 Dec 2026,Plan 0.5c-512mb verified API,Within credit; ~$6.70 to 25 Jan; do not choose $25 plan now
-24,Architecture/Hosting,"Mindcase API key in Doppler + Render env, balance check",Done,Muse,26 Dec 2026,Balance ~$19.978,Key name MINDCASE_CO_API_KEY in Doppler; value never recorded
+24,Architecture/Hosting,"Mindcase API key in Doppler + Render env, balance check",Done,Muse,26 Dec 2026,Balance $19.745 (27 Dec),Key name MINDCASE_CO_API_KEY in Doppler; value never recorded
 25,Architecture/Hosting,Watch Render CPU/memory on 3 Jan; bump tier only if saturating,Pending,Muse,3 Jan 2027,Render dashboard/API,Prorated; drop back after match
 26,Domain,Purchase rokogame.xyz,Done,Pintu,26 Dec 2026,rokogame.xyz,
 27,Domain,Setup domain on Render + Cloudflare,Done,Pintu,26 Dec 2026,Pintu setup; Muse do nothing,Instruction: do nothing on domain setup
-28,Domain,Domain verification / DNS propagation complete,Pending,Pintu,27-28 Dec 2026 (overnight),Render verificationStatus unverified at last check,REQUIRED Pintu item: wait/check; Muse verifies after
-29,Domain,Verify site + badge + OG on rokogame.xyz after verified; update NEXT_PUBLIC_SITE_URL if needed,Pending,Muse,After domain verified,https://rokogame.xyz,Badge origin re-verify on new domain
-30,Promotion,WhatsApp group hosts list (10+ groups) for 3 Jan,Pending,Pintu,Before 3 Jan 2027,,REQUIRED Pintu item; no promotion before counting verified
+28,Domain,Domain verification / DNS propagation complete,Done,Pintu,27-28 Dec 2026 (overnight),https://rokogame.xyz live 200,Verification complete
+29,Domain,Verify site + badge + OG on rokogame.xyz after verified; update NEXT_PUBLIC_SITE_URL if needed,Done,Muse,After domain verified,Badge screenshot design-research/rokogame-badge-mobile.png; health redis; OG rokogame.xyz,"NEXT_PUBLIC_SITE_URL switched, deploy dep-dco1qjei0phs73crb4h0 live"
+30,Promotion,WhatsApp group hosts list (10+ groups) for 3 Jan,Pending,Pintu,Before 3 Jan 2027,,"REQUIRED Pintu item; counting verified, promotion gate cleared"
 31,Promotion,Post polls on X/Threads/social with RoKo link,Pending,Pintu,Before 3 Jan 2027,POLL-TEMPLATES.md,REQUIRED Pintu go; exact guess on site counts
 32,Promotion,Share challenge in WhatsApp groups on match morning,Pending,Pintu,3/6/9 Jan 2027,,REQUIRED Pintu item
 33,Promotion,60s own-voice demo video if needed for promotion,Pending,Pintu,Before 3 Jan 2027,,REQUIRED only if Pintu wants video promotion
@@ -39,4 +39,9 @@
 38,Final,Winners announced check,Pending,Muse,25 Jan 2027,https://mindcase.co/break-the-feed,
 39,Final,Downgrade/cancel Render Starter after winners to stop charges,Pending,Pintu,After 25 Jan 2027,Render dashboard,REQUIRED Pintu item; prorated billing
 40,Final,"Keep repo/site records, final links test",Pending,Muse,25 Jan 2027,https://github.com/pintu544/roko-challenge,Test every submitted link
-41,Product/UI,"Fan pulse: YouTube videos + X posts + X India cricket trends + r/Cricket via Mindcase, cached 6h",Done,Muse,27 Dec 2026,/api/pulse live,~$0.09/refresh; balance $19.82 after research tests
+41,Product/UI,"Fan pulse: YouTube videos + X posts + X India cricket trends + r/Cricket via Mindcase, cached 6h",Done,Muse,27 Dec 2026,/api/pulse live,~$0.09/refresh; balance $19.745 after research tests
+42,Product/UI,RoKo Daily instant-result guess + streak + Wordle share (24 verified past ODIs),Done,Muse,27 Dec 2026,https://rokogame.xyz/daily,Badge start/finish; scores source-cited in lib/daily.ts
+43,Product/UI,"Beat-my-guess 1v1 VS link (cap 2, rematch)",Done,Muse,27 Dec 2026,https://rokogame.xyz/?kind=vs,Server-enforced cap
+44,Product/UI,"Public open board, no host (buckets + ranking)",Done,Muse,27 Dec 2026,https://rokogame.xyz/board,Central settle still pending before 3 Jan
+45,Product/UI,Locked-link rescue to Daily/next match,Done,Muse,27 Dec 2026,Live challenge/board locked state,No dead ends
+46,Product/UI,Central auto-settle + winner podium card,Pending,Muse,Before 3 Jan 2027,,All-7-AI add #6
