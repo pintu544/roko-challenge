@@ -1,0 +1,192 @@
+'use client'
+import { useState, useEffect, type FormEvent } from 'react'
+import { matches, type View } from '../lib/matches'
+import { Share, Copy } from './share'
+import { BadgeSlot, Buzz } from './extras'
+
+async function request(body:object, token=''):Promise<{view:View;token?:string}> {
+  const response = await fetch('/api/challenge', {method:'POST',
+    headers:{'Content-Type':'application/json', ...(token && {Authorization:'Bearer '+token})},
+    body:JSON.stringify(body)})
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error)
+  return data
+}
+const key = (id:string) => 'roko:' + id
+const failure = (e:unknown) => e instanceof Error && !(e instanceof TypeError || e instanceof SyntaxError)
+  ? e.message : 'Couldn’t connect. Check your network and retry.'
+
+function Question() {
+  return <div className="question">
+    <h1>Rohit <span>+</span> Kohli<br/><strong>kitne runs?</strong></h1>
+    <div className="fixture">
+      <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+        <path fill="#fff" d="M0 0h24v16H0z"/><path fill="#ff9933" d="M0 0h24v5.33H0z"/><path fill="#159046" d="M0 10.67h24V16H0z"/><circle cx="12" cy="8" r="2" fill="none" stroke="navy"/>
+      </svg>
+      India <i>vs</i> Zimbabwe
+      <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+        <path fill="#16863b" d="M0 0h24v16H0z"/><path fill="#ffdb1b" d="M0 2.3h24v11.4H0z"/><path fill="#e33431" d="M0 4.6h24v6.8H0z"/><path d="M0 6.8h24v2.4H0z"/><path fill="white" stroke="black" strokeWidth=".45" d="M0 0 10 8 0 16"/><path fill="#e33431" d="m4 5 2 5-5-3h6l-5 3z"/>
+      </svg>
+      <b>ODI</b>
+    </div>
+  </div>
+}
+
+function Fields() {
+  const [runs,setRuns] = useState('')
+  function step(n:number) {
+    setRuns(String(Math.max(0,Math.min(400,Number(runs || 0)+n))))
+  }
+  return <>
+    <label htmlFor="name">Nickname</label>
+    <div className="name input">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-1a7.5 5.5 0 0 1 15 0v1" strokeLinecap="round"/></svg>
+      <input name="name" id="name" placeholder="Apna naam likho" autoComplete="nickname" maxLength={24} required/>
+    </div>
+    <label htmlFor="runs">Tumhara guess? <small>0–400 runs</small></label>
+    <div className="input counter">
+      <button type="button" aria-label="Subtract a run" onClick={()=>step(-1)}>−</button>
+      <input name="runs" id="runs" type="number" min={0} max={400} step={1} inputMode="numeric" placeholder="0" value={runs} onChange={e=>setRuns(e.target.value)} required/>
+      <button type="button" aria-label="Add a run" onClick={()=>step(1)}>+</button>
+    </div>
+  </>
+}
+
+function Ranking({view}:{view:View}) {
+  return <section className="ranking">
+    <h2>Group ranking <small>{view.count} picks</small></h2>
+    {view.ranking?.map(p=><div className={view.mine===p.name?'row mine':'row'} key={p.name}>
+      <span>{p.name}{p.name===view.mine && ' (you)'}{p.name===view.host.name && ' · Host'}</span>
+      <b>{p.runs}</b></div>)}
+  </section>
+}
+
+export function Game({id,initialTime}:{id?:string;initialTime:number}) {
+  const [now,setNow] = useState(initialTime)
+  const [day,setDay] = useState(matches.find(m=>m.start>initialTime)?.day ?? 9)
+  const [view,setView] = useState<View>()
+  const [token,setToken] = useState('')
+  const [error,setError] = useState('')
+  const [warning,setWarning] = useState('')
+  const [busy,setBusy] = useState(false)
+  useEffect(()=>{
+    const mounted = performance.now()
+    const tick = () => {
+      const now = initialTime + performance.now() - mounted
+      setNow(now)
+      setDay(d=>matches.find(m=>m.day >= d && m.start > now)?.day ?? d)
+    }
+    tick()
+    const timer = setInterval(tick,1000)
+    if(id) {
+      let saved = ''
+      try { saved = localStorage.getItem(key(id)) || '' } catch {}
+      setToken(saved)
+      request({action:'view',id},saved).then(r=>setView(r.view)).catch(e=>setError(failure(e)))
+    }
+    return ()=>clearInterval(timer)
+  },[id,initialTime])
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await request({action:id?'guess':'create',day,id,
+        runs:Number(form.get('runs')),name:form.get('name')})
+      if (result.token) {
+        setToken(result.token)
+        try { localStorage.setItem(key(result.view.id),result.token) }
+        catch { setWarning('Browser storage blocked. Your access won’t survive a reload. Save your token.') }
+      }
+      setView(result.view)
+      if (!id) history.replaceState(null,'','/c/'+result.view.id)
+      window.scrollTo(0,0)
+    } catch(e) { setError(failure(e)) }
+    finally { setBusy(false) }
+  }
+  async function publish(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || !view) return
+    setBusy(true)
+    setError('')
+    const form = new FormData(event.currentTarget)
+    const credential = String(form.get('credential') ?? token).trim()
+    try {
+      const {view:final} = await request({action:'settle',id,actual:Number(form.get('actual'))},credential)
+      setView(final)
+      window.scrollTo(0,0)
+    } catch(e) { setError(failure(e)) }
+    finally {setBusy(false)}
+  }
+  const isHost = view && view.mine===view.host.name
+  const result = view?.result
+  const closed = view ? view.locked || now>=view.match.start : now>=matches[2].start
+  return <>
+    <Question/>
+    <section className="sheet">
+      {id && !view ? error ? <><p role="alert">{error}</p><a href="/">Create a challenge</a></> : <p role="status">Loading challenge…</p> :
+      <>
+        {view && <div className="summary">
+          <h2>{id ? `${view.match.day} Jan · ${view.match.city}` : 'Challenge ready!'}</h2>
+          <p>{id ? view.match.odi+' ODI · 2027' : view.match.day+' Jan 2027 · '+view.match.city} · 2 PM IST</p>
+          <div className="row"><span>{view.host.name} · Host guess</span><b>{view.host.runs} runs</b></div>
+        </div>}
+        {warning && <p role="alert">{warning}</p>}
+        {!view?.mine && !closed && <form method="post" onSubmit={submit}>
+          {!id && <fieldset>
+            <legend>Choose match</legend>
+            <div className="presets">{matches.map(m=><label key={m.day}>
+              <input type="radio" name="day" value={m.day} checked={day===m.day}
+                onChange={()=>setDay(m.day)} disabled={now>=m.start}/>
+              <span><b>{m.day} Jan</b>{m.city}</span>
+            </label>)}</div>
+            <div className="time"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l3 2"/></svg>Guesses lock at 2 PM IST on match day</div>
+          </fieldset>}
+          <Fields/>
+          {id && <p className="teaser">Ranking locked · {view?.count} {view?.count===1?'pick':'picks'} · Guess to unlock</p>}
+          {error && <p role="alert">{error}</p>}
+          <div className={id?'sticky':'submit'}>
+            <button className="primary" disabled={busy}>{busy?'Saving…':id?'Lock my guess':'Create challenge'}
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
+            <BadgeSlot/>
+          </div>
+        </form>}
+        {closed && !result && <p>Guesses closed. {view ? 'Waiting for the host’s result.' : 'All three matches have started.'}</p>}
+        {view && id && !result && (isHost || closed) && <details className="settle" open={!!isHost}>
+          <summary>{isHost?'Host controls':'Are you the host?'}</summary>
+          <p>Manual result · Enter Rohit + Kohli’s combined runs after the match. You can publish only once.</p>
+          {closed ? <form method="post" onSubmit={publish} aria-label="Manual result">
+            {!isHost && <><label htmlFor="credential">Host token</label>
+            <div className="input name"><input type="password" autoComplete="off" id="credential" name="credential" required/></div></>}
+            <label htmlFor="actual">Actual total runs</label>
+            <div className="input name"><input id="actual" name="actual" required inputMode="numeric" type="number" min={0} step={1}/></div>
+            {error && <p role="alert">{error}</p>}
+            <button className="primary submit" disabled={busy}>{busy?'Saving…':'Publish result'}</button>
+          </form> : <p>Opens at 2 PM IST on match day.</p>}
+        </details>}
+        {result && <section className="result">
+          <h2>{result.winner.name} wins!</h2>
+          <strong>{result.actual} runs</strong>
+          <p>Rohit + Kohli · Entered manually by the host</p>
+          <b>Winning guess: {result.winner.runs} · {result.distance===0?'Exact hit!':result.distance+' away'}</b>
+          {result.tie && <p>Tie! Earliest guess wins.</p>}
+        </section>}
+        {view && (!id || warning) && <>
+          <div className="secret"><b>{id?'Player':'Host'} token · shown once</b>
+            <p>Save privately. {id?'':'You’ll need it to publish the result on another device.'}</p>
+            <code>{token}</code><Copy label="Copy token" text={token}/>
+          </div>
+        </>}
+        {view && result && <Share view={view} created={false}/>}
+        {view && id && view.mine && <Ranking view={view}/>}
+        {view && !result && <Share view={{...view,locked:closed}} created={!id}/>}
+        {view && id && view.mine && !isHost && <a className="secondary" href="/">Apna group challenge banao →</a>}
+        {view && id && <button className="secondary" onClick={()=>location.reload()}>Refresh challenge</button>}
+      </>}
+    </section>
+    <Buzz/>
+  </>
+}

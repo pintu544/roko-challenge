@@ -1,0 +1,10 @@
+{
+  "status": "completed",
+  "data": [
+    {"title":" Example headline A ", "url":"https://example.org/a"},
+    {"title":"Example headline B", "link":"https://example.org/b"},
+    {"title":"Bad link", "url":"javascript:void(0)"},
+    {"url":"https://example.org/empty"},
+    null
+  ]
+}

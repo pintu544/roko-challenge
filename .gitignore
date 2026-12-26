@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.data/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.npm-cache/
+screenshots/
+seat-reviews/
+spec/
+CODEX-BRIEF.txt
+JANUARY-DEPLOY-CHECKLIST.md
+.agents/
+.aws/
+.codex/
+.DS_Store
