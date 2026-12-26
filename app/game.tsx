@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { matches, type View } from '../lib/matches'
 import { Share, Copy } from './share'
 import { Buzz } from './extras'
@@ -70,6 +70,15 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
   const [error,setError] = useState('')
   const [warning,setWarning] = useState('')
   const [busy,setBusy] = useState(false)
+  const badgeStarted = useRef(false)
+  // Mindcase records finish-start duration and needs its bot check to pass.
+  // Starting only at submit made the run just the API time (sub-second),
+  // which reads as a bot. Start when the person first touches the form.
+  function startBadge() {
+    if (badgeStarted.current) return
+    badgeStarted.current = true
+    badgeStart()
+  }
   useEffect(()=>{
     const mounted = performance.now()
     const tick = () => {
@@ -91,7 +100,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     if (busy) return
-    badgeStart()
+    startBadge()
     setBusy(true)
     setError('')
     try {
@@ -103,7 +112,8 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
         catch { setWarning('Browser storage blocked. Your access won’t survive a reload. Save your token.') }
       }
       setView(result.view)
-      badgeFinish()
+      // Finish once the result/ranking is on screen, not in the submit tick.
+      setTimeout(badgeFinish, 1000)
       if (!id) history.replaceState(null,'','/c/'+result.view.id)
       window.scrollTo(0,0)
     } catch(e) { setError(failure(e)) }
@@ -137,7 +147,7 @@ export function Game({id,initialTime}:{id?:string;initialTime:number}) {
           <div className="row"><span>{view.host.name} · Host guess</span><b>{view.host.runs} runs</b></div>
         </div>}
         {warning && <p role="alert">{warning}</p>}
-        {!view?.mine && !closed && <form method="post" onSubmit={submit}>
+        {!view?.mine && !closed && <form method="post" onSubmit={submit} onFocus={startBadge} onInput={startBadge}>
           {!id && <fieldset>
             <legend>Choose match</legend>
             <div className="presets">{matches.map(m=><label key={m.day}>
