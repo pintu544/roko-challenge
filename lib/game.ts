@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { matches, type Pick, type Result, type View } from './matches.ts'
 import { update, type Store } from './store.ts'
 
@@ -46,20 +46,27 @@ export function score(picks: Pick[], actual: number): Result {
   return { actual, winner: { name:winner.name, runs:winner.runs }, distance, tie }
 }
 
-function present(id: string, game: Game, token: string, now: number): View {
+function present(id: string, game: Game, token: string, now: number, central?: number): View {
+  const actual = game.actual ?? central
   const match = matchFor(game.day)
   const digest = hash(token)
   const mine = game.picks.find(p => p.digest === digest)
   const view: View = { id, match, host: publicPick(game.picks[0]), kind: game.kind ?? 'group',
     count: game.picks.length, locked: now >= match.start }
-  if (game.actual !== undefined) view.result = score(game.picks,game.actual)
+  if (actual !== undefined) view.result = score(game.picks,actual)
   if (mine) {
     view.mine = mine.name
-    view.ranking = game.picks.map(publicPick).sort((a,b) => game.actual !== undefined ? Math.abs(a.runs-game.actual)-Math.abs(b.runs-game.actual) : b.runs - a.runs)
+    view.ranking = game.picks.map(publicPick).sort((a,b) => actual !== undefined ? Math.abs(a.runs-actual)-Math.abs(b.runs-actual) : b.runs - a.runs)
   }
   return view
 }
 
+export async function centralActual(store: Store, day: number): Promise<number | undefined> {
+  const raw = await store.get('result-' + day)
+  if (!raw) return undefined
+  const v = JSON.parse(raw)?.actual
+  return typeof v === 'number' ? v : undefined
+}
 export async function play(store: Store, input: Record<string, unknown>, token = '', clock = Date.now) {
   const { action } = input
   const id = action === 'create' ? randomBytes(12).toString('hex') : input.id
@@ -68,7 +75,7 @@ export async function play(store: Store, input: Record<string, unknown>, token =
   if (action === 'view') {
     const raw = await store.get(key)
     if (!raw) throw new GameError('Challenge not found. Check the link.', 404)
-    return { view: present(id, JSON.parse(raw), token, clock()) }
+    const game = JSON.parse(raw); return { view: present(id, game, token, clock(), await centralActual(store, game.day)) }
   }
   if (action === 'settle') {
     const { actual } = input
@@ -114,19 +121,21 @@ export async function limit(store: Store, ip: string) {
 // directly; ranking unlocks after guessing. No user settle (central later).
 export type BoardView = {
   day: number; count: number; locked: boolean; buckets: number[]
-  mine?: string; myRuns?: number; ranking?: Pick[]
+  mine?: string; myRuns?: number; ranking?: Pick[]; result?: Result
 }
-type Board = { picks: Entry[] }
+type Board = { picks: Entry[]; actual?: number }
 const bucketOf = (runs: number) => Math.min(4, Math.floor(runs / 51))
-function presentBoard(day: number, board: Board, token: string, now: number): BoardView {
+function presentBoard(day: number, board: Board, token: string, now: number, central?: number): BoardView {
+  const actual = board.actual ?? central
   const match = matchFor(day)
   const buckets = [0, 0, 0, 0, 0]
   for (const p of board.picks) buckets[bucketOf(p.runs)]++
   const view: BoardView = { day, count: board.picks.length, locked: now >= match.start, buckets }
+  if (actual !== undefined && board.picks.length) view.result = score(board.picks, actual)
   const mine = board.picks.find(p => p.digest === hash(token))
   if (mine) {
     view.mine = mine.name; view.myRuns = mine.runs
-    view.ranking = board.picks.map(publicPick).sort((a, b) => b.runs - a.runs)
+    view.ranking = board.picks.map(publicPick).sort((a, b) => actual !== undefined ? Math.abs(a.runs-actual)-Math.abs(b.runs-actual) : b.runs - a.runs)
   }
   return view
 }
@@ -136,7 +145,25 @@ export async function boardPlay(store: Store, input: Record<string, unknown>, to
   if (input.action === 'view') {
     const raw = await store.get(key)
     const board: Board = raw ? JSON.parse(raw) : { picks: [] }
-    return { view: presentBoard(match.day, board, token, clock()) }
+    return { view: presentBoard(match.day, board, token, clock(), await centralActual(store, match.day)) }
+  }
+  if (input.action === 'settle') {
+    const expected = process.env.ROKO_SETTLE_KEY
+    if (!expected) throw new GameError('Central settle not configured.', 503)
+    const given = typeof input.key === 'string' ? input.key : ''
+    const a = Buffer.from(hash(given)), b = Buffer.from(hash(expected))
+    if (!timingSafeEqual(a, b)) throw new GameError('Check settle key.', 403)
+    const { actual } = input
+    if (typeof actual !== 'number' || !Number.isSafeInteger(actual) || actual < 0 || actual > 600)
+      throw new GameError('Enter the combined total as a non-negative whole number.')
+    if (clock() < match.start) throw new GameError('Wait until guesses close.', 409)
+    await update<{actual:number}>(store, 'result-' + match.day, current => {
+      if (current) throw new GameError('Result already published. Refresh.', 409)
+      return { actual }
+    })
+    const raw = await store.get(key)
+    const board: Board = raw ? JSON.parse(raw) : { picks: [] }
+    return { view: presentBoard(match.day, board, token, clock(), actual) }
   }
   if (input.action !== 'guess') throw new GameError('Unknown action.')
   if (clock() >= match.start) throw new GameError('Match started. Guesses are closed.', 409)
@@ -149,5 +176,5 @@ export async function boardPlay(store: Store, input: Record<string, unknown>, to
       throw new GameError('Nickname taken. Try a different one.', 409)
     return { picks: [...picks, pick] }
   })
-  return { view: presentBoard(match.day, board, credential, clock()), token: credential }
+  return { view: presentBoard(match.day, board, credential, clock(), await centralActual(store, match.day)), token: credential }
 }

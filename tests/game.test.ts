@@ -92,3 +92,25 @@ test('closest wins, exact hit resets earlier tie, equal guesses use first submis
   assert.equal(score(picks,112).tie,true)
   assert.equal(score(picks,0).winner.runs,100)
 })
+
+test('central settle: key-gated, once, board+challenge same result', async t => {
+  const { boardPlay } = await import('../lib/game.ts')
+  const {store,host,id} = await setup(t)
+  await boardPlay(store,{action:'guess',day:3,name:'BoardAdi',runs:100},'',()=>1)
+  await boardPlay(store,{action:'guess',day:3,name:'BoardBunty',runs:130},'',()=>1)
+  const after = () => matches[0].start + 1
+  delete process.env.ROKO_SETTLE_KEY
+  await assert.rejects(boardPlay(store,{action:'settle',day:3,actual:110,key:'x'},'',after),/not configured/)
+  process.env.ROKO_SETTLE_KEY = 'test-key'
+  await assert.rejects(boardPlay(store,{action:'settle',day:3,actual:110,key:'wrong'},'',after),/key/)
+  await assert.rejects(boardPlay(store,{action:'settle',day:3,actual:110,key:'test-key'},'',()=>1),/close/)
+  const r = await boardPlay(store,{action:'settle',day:3,actual:110,key:'test-key'},'',after)
+  assert.equal(r.view.result?.actual,110)
+  assert.equal(r.view.result?.winner.name,'BoardAdi')
+  await assert.rejects(boardPlay(store,{action:'settle',day:3,actual:111,key:'test-key'},'',after),/already/)
+  const anon = await boardPlay(store,{action:'view',day:3},'',after)
+  assert.equal(anon.view.result?.actual,110)
+  const chal = await play(store,{action:'view',id},host.token,after)
+  assert.equal(chal.view.result?.actual,110)
+  delete process.env.ROKO_SETTLE_KEY
+})

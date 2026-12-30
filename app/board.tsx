@@ -88,6 +88,7 @@ export function Board({ initialTime, initialDay }: { initialTime: number; initia
         {next && <button className="secondary" onClick={() => setDay(next.day)}>
           Agla match board: {next.day} Jan {next.city} →</button>}
       </div>}
+      {view?.result && <p className="teaser" role="status">Result: Rohit + Kohli = {view.result.actual} runs · Winner {view.result.winner.name} ({view.result.winner.runs}){view.result.tie ? ' · tie, earliest wins' : ''}</p>}
       {view?.mine && <>
         <p className="teaser">Guess locked ✓ {view.mine}: {view.myRuns} runs · {day} Jan {match.city}</p>
         <section className="ranking"><h2>Open board ranking <small>{view.count} picks</small></h2>
